@@ -1,7 +1,7 @@
 {% load static %}
 
 <link rel="stylesheet" href="{% static 'css/styles.css' %}">
-<form method="post" class="contact-form">
+<form method="post" enctype="multipart/form-data" class="contact-form">
     {% csrf_token %}
 
     {{ form.as_p }}

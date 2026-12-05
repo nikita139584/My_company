@@ -1,0 +1,479 @@
+{% extends 'nav.html' %}
+
+{% block title %}Адмін-панель | Сайт компанії{% endblock %}
+
+{% block content %}
+<div class="admin-page">
+
+    <header class="admin-header">
+        <div>
+            <h1>Company // Control</h1>
+            <p>DATABASE MANAGEMENT SYSTEM // ADMIN ACCESS</p>
+        </div>
+
+        <div>
+            <p>STATUS: <span class="admin-status">ONLINE</span></p>
+            <p>VERSION: 1.0.0</p>
+        </div>
+    </header>
+
+    <div class="admin-anchor-nav">
+        <a href="#departments">Departments</a>
+        <a href="#employees">Employees</a>
+        <a href="#clients">Clients</a>
+        <a href="#projects">Projects</a>
+        <a href="#tasks">Tasks</a>
+    </div>
+
+    <div class="stats">
+        <div class="stat">
+            <span>Departments</span>
+            <strong>{{ departments|length }}</strong>
+        </div>
+        <div class="stat">
+            <span>Employees</span>
+            <strong>{{ employees|length }}</strong>
+        </div>
+        <div class="stat">
+            <span>Clients</span>
+            <strong>{{ clients|length }}</strong>
+        </div>
+        <div class="stat">
+            <span>Projects</span>
+            <strong>{{ projects|length }}</strong>
+        </div>
+        <div class="stat">
+            <span>Tasks</span>
+            <strong>{{ tasks|length }}</strong>
+        </div>
+    </div>
+
+    <!-- DEPARTMENTS -->
+    <section class="admin-section" id="departments">
+        <h2>// 01. Departments</h2>
+
+        <div class="section-grid">
+
+            <div class="form-box">
+                {% if edit_type == 'department' %}
+                <h3>EDIT DEPARTMENT</h3>
+
+                <div class="edit-note">Editing ID: {{ edit_id }}</div>
+
+                <form method="POST">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="update_department">
+                    <input type="hidden" name="item_id" value="{{ edit_id }}">
+
+                    {{ edit_form.as_p }}
+
+                    <button class="btn btn-save" type="submit">SAVE</button>
+                    <a class="btn btn-cancel" href="{% url 'company_admin' %}#departments">CANCEL</a>
+                </form>
+                {% else %}
+                <h3>NEW DEPARTMENT</h3>
+
+                <form method="POST">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="create_department">
+
+                    {{ create_forms.department.as_p }}
+
+                    <button class="btn btn-add" type="submit">ADD DEPARTMENT</button>
+                </form>
+                {% endif %}
+            </div>
+
+            <div class="table-box">
+                <h3>DEPARTMENT DATABASE</h3>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Location</th>
+                                <th>Created</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in departments %}
+                            <tr>
+                                <td>#{{ item.id }}</td>
+                                <td>{{ item.name }}</td>
+                                <td>{{ item.location }}</td>
+                                <td>{{ item.created_at }}</td>
+                                <td>
+                                    <div class="actions">
+                                        <a class="btn btn-edit"
+                                           href="{% url 'company_admin' %}?edit=department&item_id={{ item.id }}#departments">
+                                            EDIT
+                                        </a>
+
+                                        <form method="POST"
+                                              onsubmit="return confirm('Удалить отдел? Связанные сотрудники и их задачи тоже могут быть удалены.');">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="action" value="delete_department">
+                                            <input type="hidden" name="item_id" value="{{ item.id }}">
+                                            <button class="btn btn-delete" type="submit">DEL</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td class="empty" colspan="5">NO DEPARTMENTS FOUND</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+
+    <!-- EMPLOYEES -->
+    <section class="admin-section admin-section-alt" id="employees">
+        <h2>// 02. Employees</h2>
+
+        <div class="section-grid">
+
+            <div class="form-box">
+                {% if edit_type == 'employee' %}
+                <h3>EDIT EMPLOYEE</h3>
+                <div class="edit-note">Editing ID: {{ edit_id }}</div>
+
+                <form method="POST">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="update_employee">
+                    <input type="hidden" name="item_id" value="{{ edit_id }}">
+
+                    {{ edit_form.as_p }}
+
+                    <button class="btn btn-save" type="submit">SAVE</button>
+                    <a class="btn btn-cancel" href="{% url 'company_admin' %}#employees">CANCEL</a>
+                </form>
+                {% else %}
+                <h3>NEW EMPLOYEE</h3>
+
+                <form method="POST">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="create_employee">
+
+                    {{ create_forms.employee.as_p }}
+
+                    <button class="btn btn-add" type="submit">ADD EMPLOYEE</button>
+                </form>
+                {% endif %}
+            </div>
+
+            <div class="table-box">
+                <h3>EMPLOYEE DATABASE</h3>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Position</th>
+                                <th>Department</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in employees %}
+                            <tr>
+                                <td>#{{ item.id }}</td>
+                                <td>{{ item.first_name }} {{ item.last_name }}</td>
+                                <td>{{ item.email }}</td>
+                                <td>{{ item.position }}</td>
+                                <td>{{ item.department }}</td>
+                                <td>
+                                    <div class="actions">
+                                        <a class="btn btn-edit"
+                                           href="{% url 'company_admin' %}?edit=employee&item_id={{ item.id }}#employees">EDIT</a>
+
+                                        <form method="POST"
+                                              onsubmit="return confirm('Удалить сотрудника? Его назначенные задачи тоже могут быть удалены.');">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="action" value="delete_employee">
+                                            <input type="hidden" name="item_id" value="{{ item.id }}">
+                                            <button class="btn btn-delete" type="submit">DEL</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td class="empty" colspan="6">NO EMPLOYEES FOUND</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+
+    <!-- CLIENTS -->
+    <section class="admin-section" id="clients">
+        <h2>// 03. Clients</h2>
+
+        <div class="section-grid">
+
+            <div class="form-box">
+                {% if edit_type == 'client' %}
+                <h3>EDIT CLIENT</h3>
+                <div class="edit-note">Editing ID: {{ edit_id }}</div>
+
+                <form method="POST">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="update_client">
+                    <input type="hidden" name="item_id" value="{{ edit_id }}">
+
+                    {{ edit_form.as_p }}
+
+                    <button class="btn btn-save" type="submit">SAVE</button>
+                    <a class="btn btn-cancel" href="{% url 'company_admin' %}#clients">CANCEL</a>
+                </form>
+                {% else %}
+                <h3>NEW CLIENT</h3>
+
+                <form method="POST">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="create_client">
+
+                    {{ create_forms.client.as_p }}
+
+                    <button class="btn btn-add" type="submit">ADD CLIENT</button>
+                </form>
+                {% endif %}
+            </div>
+
+            <div class="table-box">
+                <h3>CLIENT DATABASE</h3>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Company</th>
+                                <th>Contact</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in clients %}
+                            <tr>
+                                <td>#{{ item.id }}</td>
+                                <td>{{ item.company_name }}</td>
+                                <td>{{ item.contact_person }}</td>
+                                <td>{{ item.email }}</td>
+                                <td>{{ item.phone }}</td>
+                                <td>
+                                    <div class="actions">
+                                        <a class="btn btn-edit"
+                                           href="{% url 'company_admin' %}?edit=client&item_id={{ item.id }}#clients">EDIT</a>
+
+                                        <form method="POST"
+                                              onsubmit="return confirm('Удалить клиента? Его проекты и связанные задачи тоже могут быть удалены.');">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="action" value="delete_client">
+                                            <input type="hidden" name="item_id" value="{{ item.id }}">
+                                            <button class="btn btn-delete" type="submit">DEL</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td class="empty" colspan="6">NO CLIENTS FOUND</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+
+    <!-- PROJECTS -->
+    <section class="admin-section admin-section-alt" id="projects">
+        <h2>// 04. Projects</h2>
+
+        <div class="section-grid">
+
+            <div class="form-box">
+                {% if edit_type == 'project' %}
+                <h3>EDIT PROJECT</h3>
+                <div class="edit-note">Editing ID: {{ edit_id }}</div>
+
+                <form method="POST">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="update_project">
+                    <input type="hidden" name="item_id" value="{{ edit_id }}">
+
+                    {{ edit_form.as_p }}
+
+                    <button class="btn btn-save" type="submit">SAVE</button>
+                    <a class="btn btn-cancel" href="{% url 'company_admin' %}#projects">CANCEL</a>
+                </form>
+                {% else %}
+                <h3>NEW PROJECT</h3>
+
+                <form method="POST">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="create_project">
+
+                    {{ create_forms.project.as_p }}
+
+                    <button class="btn btn-add" type="submit">ADD PROJECT</button>
+                </form>
+                {% endif %}
+            </div>
+
+            <div class="table-box">
+                <h3>PROJECT DATABASE</h3>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Title</th>
+                                <th>Client</th>
+                                <th>Start</th>
+                                <th>End</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in projects %}
+                            <tr>
+                                <td>#{{ item.id }}</td>
+                                <td>{{ item.title }}</td>
+                                <td>{{ item.client }}</td>
+                                <td>{{ item.start_date }}</td>
+                                <td>{{ item.end_date }}</td>
+                                <td>
+                                    <div class="actions">
+                                        <a class="btn btn-edit"
+                                           href="{% url 'company_admin' %}?edit=project&item_id={{ item.id }}#projects">EDIT</a>
+
+                                        <form method="POST"
+                                              onsubmit="return confirm('Удалить проект? Все его задачи тоже могут быть удалены.');">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="action" value="delete_project">
+                                            <input type="hidden" name="item_id" value="{{ item.id }}">
+                                            <button class="btn btn-delete" type="submit">DEL</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td class="empty" colspan="6">NO PROJECTS FOUND</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+
+    <!-- TASKS -->
+    <section class="admin-section" id="tasks">
+        <h2>// 05. Tasks</h2>
+
+        <div class="section-grid">
+
+            <div class="form-box">
+                {% if edit_type == 'task' %}
+                <h3>EDIT TASK</h3>
+                <div class="edit-note">Editing ID: {{ edit_id }}</div>
+
+                <form method="POST">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="update_task">
+                    <input type="hidden" name="item_id" value="{{ edit_id }}">
+
+                    {{ edit_form.as_p }}
+
+                    <button class="btn btn-save" type="submit">SAVE</button>
+                    <a class="btn btn-cancel" href="{% url 'company_admin' %}#tasks">CANCEL</a>
+                </form>
+                {% else %}
+                <h3>NEW TASK</h3>
+
+                <form method="POST">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="create_task">
+
+                    {{ create_forms.task.as_p }}
+
+                    <button class="btn btn-add" type="submit">ADD TASK</button>
+                </form>
+                {% endif %}
+            </div>
+
+            <div class="table-box">
+                <h3>TASK DATABASE</h3>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Title</th>
+                                <th>Status</th>
+                                <th>Due date</th>
+                                <th>Project</th>
+                                <th>Employee</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in tasks %}
+                            <tr>
+                                <td>#{{ item.id }}</td>
+                                <td>{{ item.title }}</td>
+                                <td>{{ item.status }}</td>
+                                <td>{{ item.due_date }}</td>
+                                <td>{{ item.project }}</td>
+                                <td>{{ item.assigned_to }}</td>
+                                <td>
+                                    <div class="actions">
+                                        <a class="btn btn-edit"
+                                           href="{% url 'company_admin' %}?edit=task&item_id={{ item.id }}#tasks">EDIT</a>
+
+                                        <form method="POST"
+                                              onsubmit="return confirm('Удалить задачу?');">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="action" value="delete_task">
+                                            <input type="hidden" name="item_id" value="{{ item.id }}">
+                                            <button class="btn btn-delete" type="submit">DEL</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td class="empty" colspan="7">NO TASKS FOUND</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+</div>
+{% endblock %}

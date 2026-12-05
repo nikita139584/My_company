@@ -1,0 +1,53 @@
+{% extends 'nav.html' %}
+
+{% block title %}Вхід | Сайт компанії{% endblock %}
+
+{% block content %}
+
+<section class="section auth-section">
+
+    <div class="container container-sm">
+
+        <div class="auth-heading">
+
+            <span class="overline">
+                Раді вас бачити
+            </span>
+
+            <h1 class="text-gradient">
+                Вхід на сайт
+            </h1>
+
+            <p class="lead">
+                Увійдіть за допомогою логіна або email та пароля.
+            </p>
+
+        </div>
+
+
+        <form method="post" class="contact-form auth-form">
+
+            {% csrf_token %}
+
+            {{ form.as_p }}
+
+            <button type="submit"
+                    class="btn btn-primary btn-full">
+                Увійти
+            </button>
+
+            <p class="auth-switch">
+                Ще не зареєстровані?
+
+                <a href="{% url 'form' %}">
+                    Створити обліковий запис
+                </a>
+            </p>
+
+        </form>
+
+    </div>
+
+</section>
+
+{% endblock %}

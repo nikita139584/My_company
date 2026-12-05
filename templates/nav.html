@@ -1,27 +1,102 @@
+
 <!DOCTYPE html>
 <html lang="uk">
+
 <head>
     <meta charset="UTF-8">
-    <meta 
-          ="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Підтягуємо шаблони{% endblock %}</title>
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}Сайт компанії{% endblock %}</title>
+
     {% load static %}
-    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
-    <link rel="icon" href="{% static 'favicon.ico' %}" type="image/x-icon">
+
+    <link rel="stylesheet"
+          href="{% static 'css/styles.css' %}">
+
+    <link rel="icon"
+          href="{% static 'favicon.ico' %}"
+          type="image/x-icon">
 </head>
+
 <body>
 
-    <nav>
-        <a href="{% url 'main' %}">Головна</a>
-        <a href="{% url 'news' %}">Новости</a>
-        <a href="{% url 'management' %}">Руководство</a>
-        <a href="{% url 'about' %}">О нас</a>
-        <a href="{% url 'contacts' %}">Контакты</a>
+    <nav class="navbar site-navbar">
+
+        <a class="nav-logo" href="{% url 'main' %}">
+            COMPANY
+        </a>
+
+        <div class="nav-links">
+
+            <a class="nav-link" href="{% url 'main' %}">
+                Головна
+            </a>
+
+            <a class="nav-link" href="{% url 'news' %}">
+                Новини
+            </a>
+
+            <a class="nav-link" href="{% url 'management' %}">
+                Керівництво
+            </a>
+
+            <a class="nav-link" href="{% url 'about' %}">
+                Про нас
+            </a>
+
+            <a class="nav-link" href="{% url 'contacts' %}">
+                Контакти
+            </a>
+
+            {% if not site_user %}
+
+            <a class="nav-link" href="{% url 'form' %}">
+                Реєстрація
+            </a>
+
+            <a class="nav-link" href="{% url 'login' %}">
+                Вхід
+            </a>
+
+            {% endif %}
+
+        </div>
+
+        {% if site_user %}
+
+        <span class="nav-greeting">
+            Добрий день, {{ site_user.username }}!
+        </span>
+
+        {% endif %}
+
     </nav>
 
-    <main>
+
+    <main class="site-main">
+
+        {% if messages %}
+
+        <div class="site-messages container-sm">
+
+            {% for message in messages %}
+
+            <div class="site-message site-message-{{ message.tags }}">
+                {{ message }}
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        {% endif %}
+
+
         {% block content %}
         {% endblock %}
+
     </main>
 
 </body>
